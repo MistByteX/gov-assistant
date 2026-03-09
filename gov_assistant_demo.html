@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>龙岗政务智能助手 - Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(90deg, #c41230, #e6212f);
+            color: white;
+            padding: 24px;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        .status-bar {
+            background: #f5f5f5;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            font-size: 13px;
+            color: #666;
+            border-bottom: 1px solid #eee;
+        }
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #52c41a;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .chat-area {
+            height: 450px;
+            overflow-y: auto;
+            padding: 20px;
+            background: #fafafa;
+        }
+        .message {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 12px;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .message.user {
+            flex-direction: row-reverse;
+        }
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+        .message.bot .avatar {
+            background: linear-gradient(135deg, #c41230, #e6212f);
+            color: white;
+        }
+        .message.user .avatar {
+            background: #2d5a87;
+            color: white;
+        }
+        .message-content {
+            max-width: 70%;
+            background: white;
+            padding: 14px 18px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            line-height: 1.6;
+        }
+        .message.user .message-content {
+            background: #2d5a87;
+            color: white;
+        }
+        .message.bot .message-content {
+            border-left: 3px solid #c41230;
+        }
+        .message-content h3 {
+            font-size: 15px;
+            margin-bottom: 10px;
+            color: #c41230;
+        }
+        .message.user .message-content h3 {
+            color: white;
+        }
+        .message-content ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        .message-content li {
+            margin: 6px 0;
+            font-size: 14px;
+        }
+        .message-content strong {
+            color: #c41230;
+        }
+        .message.user .message-content strong {
+            color: #ffcdd2;
+        }
+        .quick-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        .quick-btn {
+            background: #f0f0f0;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #333;
+        }
+        .quick-btn:hover {
+            background: #c41230;
+            color: white;
+        }
+        .input-area {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 12px;
+        }
+        .input-area input {
+            flex: 1;
+            padding: 14px 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .input-area input:focus {
+            border-color: #c41230;
+        }
+        .input-area button {
+            background: linear-gradient(90deg, #c41230, #e6212f);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 25px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .input-area button:hover {
+            transform: scale(1.02);
+        }
+        .input-area button:active {
+            transform: scale(0.98);
+        }
+        .voice-btn {
+            background: #2d5a87 !important;
+        }
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            padding: 16px 20px;
+            background: #f8f8f8;
+            border-bottom: 1px solid #eee;
+        }
+        .feature-item {
+            text-align: center;
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+        }
+        .feature-icon {
+            font-size: 24px;
+            margin-bottom: 6px;
+        }
+        .feature-text {
+            font-size: 12px;
+            color: #666;
+        }
+        .typing {
+            display: flex;
+            gap: 4px;
+            padding: 10px;
+        }
+        .typing span {
+            width: 8px;
+            height: 8px;
+            background: #999;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+        .typing span:nth-child(2) { animation-delay: 0.2s; }
+        .typing span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typing {
+            0%, 100% { transform: translateY(0); opacity: 0.4; }
+            50% { transform: translateY(-4px); opacity: 1; }
+        }
+        .badge {
+            display: inline-block;
+            background: #c41230;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            margin-left: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏛️ 龙岗政务智能助手</h1>
+            <p>深圳市龙岗区政务服务 · AI智能问答</p>
+        </div>
+        <div class="status-bar">
+            <div class="status-item">
+                <span class="status-dot"></span>
+                <span>RAG知识库已加载</span>
+            </div>
+            <div class="status-item">
+                <span>📚 政策条目: 45+</span>
+            </div>
+            <div class="status-item">
+                <span>🎯 模型: OpenClaw-Gov</span>
+            </div>
+        </div>
+        <div class="features">
+            <div class="feature-item">
+                <div class="feature-icon">📋</div>
+                <div class="feature-text">政策咨询</div>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon">🗂️</div>
+                <div class="feature-text">办事指引</div>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon">📄</div>
+                <div class="feature-text">材料预审</div>
+            </div>
+        </div>
+        <div class="chat-area" id="chatArea">
+            <div class="message bot">
+                <div class="avatar">🤖</div>
+                <div class="message-content">
+                    <h3>您好！我是龙岗政务智能助手<span class="badge">Demo</span></h3>
+                    <p>我可以帮您解答以下问题：</p>
+                    <ul>
+                        <li>🔹 <strong>政策咨询</strong>：深圳/龙岗区创业补贴、人才落户、社保政策</li>
+                        <li>🔹 <strong>办事指引</strong>：营业执照办理、税务登记、社保开户流程</li>
+                        <li>🔹 <strong>材料预审</strong>：上传材料图片，AI帮您预审完整性</li>
+                    </ul>
+                    <p style="margin-top:12px;color:#888;">💡 试试点击下方快捷问题或直接输入您的问题</p>
+                    <div class="quick-actions">
+                        <button class="quick-btn" onclick="ask('创业补贴怎么申请？')">创业补贴</button>
+                        <button class="quick-btn" onclick="ask('落户深圳需要什么条件？')">落户条件</button>
+                        <button class="quick-btn" onclick="ask('营业执照怎么办理？')">营业执照</button>
+                        <button class="quick-btn" onclick="ask('新引进人才补贴多少？')">人才补贴</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="input-area">
+            <button class="voice-btn" id="voiceBtn" onclick="toggleVoice()">🎤</button>
+            <input type="text" id="userInput" placeholder="请输入您的问题..." onkeypress="handleKeyPress(event)">
+            <button onclick="sendMessage()">发送 <span>➤</span></button>
+        </div>
+    </div>
+
+    <script>
+        const knowledgeBase = {
+            '创业补贴': {
+                title: '🏆 深圳市创业扶持补贴',
+                content: `
+                    <ul>
+                        <li><strong>初创企业补贴</strong>：每人10000元，最高10万元</li>
+                        <li><strong>社保补贴</strong>：按当年度最低缴费标准补贴</li>
+                        <li><strong>场租补贴</strong>：每年最高6000元，最长3年</li>
+                        <li><strong>带动就业补贴</strong>：招3人以下每人2000元，3人以上每人3000元</li>
+                    </ul>
+                    <p><strong>申请条件：</strong>深圳市户籍或港澳台居民，正常经营满6个月</p>
+                `
+            },
+            '落户': {
+                title: '🏠 深圳人才落户政策',
+                content: `
+                    <ul>
+                        <li><strong>学历落户</strong>：大专35岁/本科45岁以下，硕士及以上不限</li>
+                        <li><strong>职称落户</strong>：中级职称+中专学历，45岁以下</li>
+                        <li><strong>技能落户</strong>：技师40岁以下，高级技师45岁以下</li>
+                    </ul>
+                    <p><strong>龙岗区专项：</strong>龙舞华章计划高层次人才可获100-300万元奖励</p>
+                `
+            },
+            '营业执照': {
+                title: '📄 营业执照办理指南',
+                content: `
+                    <ul>
+                        <li><strong>所需材料</strong>：公司名称核准通知书、公司章程、法人身份证、场地证明</li>
+                        <li><strong>办理时限</strong>：3-5个工作日</li>
+                        <li><strong>办理方式</strong>：全流程网上办理（深圳市市场监督管理局）</li>
+                    </ul>
+                    <p><strong>流程：</strong>名称核准 → 提交材料 → 领取执照 → 刻章 → 银行开户 → 税务登记</p>
+                `
+            },
+            '人才补贴': {
+                title: '💰 新引进人才租房补贴',
+                content: `
+                    <ul>
+                        <li><strong>本科</strong>：15000元（分2年发放）</li>
+                        <li><strong>硕士</strong>：25000元（分2年发放）</li>
+                        <li><strong>博士</strong>：30000元（分2年发放）</li>
+                    </ul>
+                    <p><strong>龙岗区额外补贴</strong>：高层次人才每月2000-5000元租房补贴</p>
+                `
+            },
+            '社保': {
+                title: '🛡️ 社保补贴政策',
+                content: `
+                    <ul>
+                        <li><strong>就业困难人员</strong>：按最低缴费标准补贴，最长3年</li>
+                        <li><strong>高校毕业生</strong>：毕业2年内灵活就业可补贴社保</li>
+                        <li><strong>残疾人</strong>：重度残疾人可获全额补贴</li>
+                    </ul>
+                `
+            },
+            'default': {
+                title: '💡 建议',
+                content: `
+                    <p>您可以咨询以下问题：</p>
+                    <ul>
+                        <li>创业补贴怎么申请？</li>
+                        <li>落户深圳需要什么条件？</li>
+                        <li>营业执照怎么办理？</li>
+                        <li>新引进人才补贴多少？</li>
+                        <li>社保补贴有哪些？</li>
+                    </ul>
+                `
+            }
+        };
+
+        let isVoiceOn = false;
+        let isTyping = false;
+
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function toggleVoice() {
+            isVoiceOn = !isVoiceOn;
+            const btn = document.getElementById('voiceBtn');
+            btn.style.background = isVoiceOn ? '#c41230' : '#2d5a87';
+            if (isVoiceOn) {
+                showMessage('user', '🎤 语音交互已开启（模拟）');
+                addBotMessage('好的，请说出您的问题，我会帮您解答深圳/龙岗区的政务政策。');
+            }
+        }
+
+        function ask(question) {
+            document.getElementById('userInput').value = question;
+            sendMessage();
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('userInput');
+            const message = input.value.trim();
+            if (!message || isTyping) return;
+
+            showMessage('user', message);
+            input.value = '';
+
+            isTyping = true;
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message bot';
+            typingDiv.id = 'typing';
+            typingDiv.innerHTML = `
+                <div class="avatar">🤖</div>
+                <div class="message-content">
+                    <div class="typing">
+                        <span></span><span></span><span></span>
+                    </div>
+                </div>
+            `;
+            document.getElementById('chatArea').appendChild(typingDiv);
+            scrollToBottom();
+
+            setTimeout(() => {
+                document.getElementById('typing').remove();
+                getAnswer(message);
+                isTyping = false;
+            }, 800 + Math.random() * 700);
+        }
+
+        function getAnswer(question) {
+            let answer = knowledgeBase.default;
+            const q = question.toLowerCase();
+
+            if (q.includes('创业') || q.includes('补贴') || q.includes('企业')) {
+                answer = knowledgeBase['创业补贴'];
+            } else if (q.includes('落户') || q.includes('入户') || q.includes('人才')) {
+                answer = knowledgeBase['落户'];
+            } else if (q.includes('营业执照') || q.includes('公司注册') || q.includes('开办')) {
+                answer = knowledgeBase['营业执照'];
+            } else if (q.includes('人才补贴') || q.includes('租房补贴') || q.includes('引进人才')) {
+                answer = knowledgeBase['人才补贴'];
+            } else if (q.includes('社保') || q.includes('保险')) {
+                answer = knowledgeBase['社保'];
+            }
+
+            addBotMessage(answer.title, answer.content);
+        }
+
+        function addBotMessage(title, content = '') {
+            const chatArea = document.getElementById('chatArea');
+            const div = document.createElement('div');
+            div.className = 'message bot';
+            div.innerHTML = `
+                <div class="avatar">🤖</div>
+                <div class="message-content">
+                    <h3>${title}</h3>
+                    ${content}
+                </div>
+            `;
+            chatArea.appendChild(div);
+            scrollToBottom();
+        }
+
+        function showMessage(type, content) {
+            const chatArea = document.getElementById('chatArea');
+            const div = document.createElement('div');
+            div.className = `message ${type}`;
+            div.innerHTML = `
+                <div class="avatar">${type === 'user' ? '👤' : '🤖'}</div>
+                <div class="message-content">${content}</div>
+            `;
+            chatArea.appendChild(div);
+            scrollToBottom();
+        }
+
+        function scrollToBottom() {
+            const chatArea = document.getElementById('chatArea');
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+    </script>
+</body>
+</html>
